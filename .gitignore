@@ -1,0 +1,14 @@
+*.joblib
+*.pkl
+__pycache__/
+cache*/
+*.html
+*.env
+*.pdf
+*.docx
+/URL*
+/urlset.csv
+/PhiUSIIL*.csv
+/code/gov.csv
+/code/*.md
+.venv*/
