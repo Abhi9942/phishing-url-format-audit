@@ -46,3 +46,7 @@ The alternative suffix snapshot and directory experiment use a separate environm
 ### Interpretation
 
 Rates in CSV files are fractions. Positive class means phishing. AP is average precision. Report split means and sample standard deviations, not pooled counts. Augmentation affects training and validation together. Shared domains within a publisher make article observations dependent. Do not interpret these samples as estimates of security for arbitrary traffic.
+ 
+## Figures and release
+
+Install matplotlib 3.10.7 and run python figures.py in code/ to reproduce the paired transfer plot and the within-link intervention plot. Release v1.0.0 preserves the analysis tables, including the 136 individually verified article links and 50 archived comparisons. No raw benchmark files or fitted models are distributed.
