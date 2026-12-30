@@ -13,6 +13,7 @@ def norm(u):return re.sub(r'^((?:[A-Za-z]+://)?[^/?#]+)/(?=[?#]|$)',r'\1',u)
 p=d.source.eq('P').values;y=d.y.values
 vec=HashingVectorizer(analyzer='char',ngram_range=(3,5),n_features=262144,dtype=np.float32)
 C=vec.transform(d.url)
+rows=[]
 for seed in range(10):
  part=np.load(f'split_{seed}.npy');p=d.source.eq('P').values;y=d.y.values
  f=d[p&(part==2)&(y==0)]
@@ -24,7 +25,13 @@ for seed in range(10):
   for name,m,x,z in [('raw',None,X,Z),('norm',rf(),N,R),('logit',make_pipeline(StandardScaler(),LogisticRegression(max_iter=500)),X,Z),('boost',HistGradientBoostingClassifier(early_stopping=False,random_state=42),X,Z),('char',LogisticRegression(solver='liblinear',random_state=42),C,vec.transform(L))]:
    if m is None:m,t=model(seed,src)
    else:
-    m.fit(x[tr],y[tr]);t=pick(y[va],m.predict_proba(x[va])[:,1])
+    m.fit(x[tr],y[tr])
+    if name=="norm":m.n_jobs=1
+    t=pick(y[va],m.predict_proba(x[va])[:,1])
    flags=m.predict_proba(z)[:,1]>=t
    j=te[p[te]&(y[te]==1)]
-   print(seed,src,name,round(t,6),flags.reshape(5,-1).sum(1),round(100*(m.predict_proba(x[j])[:,1]>=t).mean(),2),flush=True)
+   b,r,q,h,k=flags.reshape(5,-1).sum(1)/20
+   recall=round(100*(m.predict_proba(x[j])[:,1]>=t).mean(),2)
+   rows.append([seed,src,name,round(t,6),b,r,q,h,k,round(h-q-r+b,3),recall])
+   print(seed,src,name,flush=True)
+pd.DataFrame(rows,columns='seed training model threshold bare slash query both catalog interaction recall'.split()).to_csv(w/'models.csv',index=False)

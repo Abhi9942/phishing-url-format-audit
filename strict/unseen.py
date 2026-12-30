@@ -2,7 +2,7 @@ import pandas as pd
 from pathlib import Path
 w=Path('.')
 a=pd.read_csv(w/'expanded.csv')
-q=pd.concat([pd.read_csv(w/f) for f in ['verification.csv','checked2.csv']]).query("outcome=='verified'")
+q=pd.concat([pd.read_csv(w/f) for f in ['query_verification.csv','checked2.csv']]).query("outcome=='verified'")
 f=pd.read_csv(w/'positive.csv')
 assert not set(q.site)&set(f.site)
 assert q.url.nunique()==q.doi.nunique()==149

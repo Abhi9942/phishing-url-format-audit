@@ -18,3 +18,7 @@ strict/models/
 /open.txt
 /cr*.json
 
+
+/strict/d
+/strict/x.npy
+/strict/positive.csv
