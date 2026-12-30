@@ -1,6 +1,10 @@
 # Formatting shortcuts in domain-grouped phishing URL detection
 
-**Use the [v2.0.0 experiment](strict/) for the revised JISA manuscript.** The first release used different grouping rules across sources. Version 2 replaces the primary split, all model fits, the validation protocol, external results and figures. Files under code/ belong to [v1](https://github.com/Abhi9942/phishing-url-format-audit/tree/v1.0.0) except for the three publisher manifests reused as frozen input. Earlier performance figures are superseded.
+**Use the [v2.1.0 experiment](strict/) for the revised JISA manuscript.** The first release used different grouping rules across sources. Version 2 replaces the primary split, all model fits, the validation protocol, external results and figures. Files under code/ belong to [v1](https://github.com/Abhi9942/phishing-url-format-audit/tree/v1.0.0) except for the three publisher manifests reused as frozen input. Earlier performance figures are superseded.
+
+## Added analyses in v2.1.0
+
+See [reproduction instructions](Added-analyses.md) for raw and scheme-stripped character fits, canonicalization, additional learners, verified natural queries and the 29-snapshot feed. The original cohort and figures remain available for comparison.
 
 ## Main findings
 
