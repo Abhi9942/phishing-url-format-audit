@@ -1,52 +1,30 @@
 # Formatting shortcuts in domain-grouped phishing URL detection
 
-Replication materials for an offline study of how lexical URL classifiers respond to a change in representation. A domain-grouped holdout alone did not expose the root-slash failure. The primary model flagged 297 of 26,923 legitimate test origins and all 26,923 after one slash was appended.
+**Use the [v2.0.0 experiment](strict/) for the revised JISA manuscript.** The first release used different grouping rules across sources. Version 2 replaces the primary split, all model fits, the validation protocol, external results and figures. Files under code/ belong to [v1](https://github.com/Abhi9942/phishing-url-format-audit/tree/v1.0.0) except for the three publisher manifests reused as frozen input. Earlier performance figures are superseded.
 
-## Check the reported numbers
+## Main findings
 
-From the repository root use Python 3.10.9 and a clean virtual environment. No network access or model files are required for these checks after installing the dependencies.
+- [Ten global splits](strict/overlap.csv) have zero shared domain groups between every pair of partitions. All seven configurations use the same underlying assignment in each split.
+- Appending one slash changed 26,503 previously negative decisions on 26,751 legitimate primary test origins. On mixed training the size of this effect depends on the query. See the [matched query experiment](strict/factorial.csv).
+- On URLset, training-only augmentation of the mixed model lowered mean FPR from 3.30% to 0.91%, with recall falling from 74.82% to 64.07%. These estimates use the same unmodified validation rows.
+- The expanded [publisher audit](strict/article_flags.csv) contains 338 individually matched article links on 153 registrable domains. The [external results](strict/external.csv) separate verified articles, proxy labels, historical phishing records and a December 2026 OpenPhish snapshot.
+
+![Slash effect conditional on query](strict/Fig1.png)
+
+## Check the release
+
+Use Python 3.10.9 in a clean environment. From the repository root run the following commands. They do not require any raw benchmark files after installing the dependencies.
 
 ~~~sh
-python -m pip install -r requirements-replay.txt
-cd code
+cd strict
+python -m pip install -r requirements.txt
+python check_release.py
 python summarize.py
-python audit.py
+python figures.py
 ~~~
 
-- [Historical five-split results](code/results/e2_results.csv) and [replayed results](code/replay.csv) are paired by seed, training configuration and test source. [Absolute differences](code/reconciliation.csv) allow inspection of numerical discrepancies. [Thresholds](code/replay_validation.csv) include validation denominators.
-- [Ten P-only paired ablations](code/ablation.csv) use the same P test groups within each pair. The primary Domain split has seed -1 in the output.
-- [Publisher article checks](code/article_rates.csv) and [individual predictions](code/article_predictions.csv) use DOI-matched public journal pages. The PLOS, Nature and Frontiers CSV files preserve inclusion and rejection outcomes. A match verifies article identity on the collection date. It cannot guarantee future safety.
-- [Directory results](code/source_kind.csv) use presumed labels. They remain separate from verified pages. The directory records use hashed identifiers.
-- [Extractor](code/src/features.py) and [experiment helpers](code/common.py) provide the precise input definitions and threshold selection rule.
+The check validates the deposited counts, manifests and rate identities. Recomputing domain membership itself requires the original inputs. See [the protocol and file map](strict/README.md). The primary manuscript uses seed 0 and reports ten-split means separately.
 
-## Refit the models
+## Scope
 
-Place the unpacked PhiUSIIL and URLset CSVs in the repository root. Match the filenames and digests in SHA256.txt. Sources are [UCI PhiUSIIL](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) and the [Aalto PhishStorm catalogue](https://doi.org/10.24342/f49465b2-c68a-4182-9171-075f0ed797d5). Confirm the hashes before comparing. The URLset file matches the published schema. The publisher download could not be independently byte-matched. Raw benchmark strings and trained models are excluded. Never visit benchmark URLs.
-
-With requirements-replay.txt installed, run from code/ in a separate working copy. Allow several GB for intermediate model files. These commands overwrite generated results.
-
-~~~sh
-python check.py
-python ablate.py
-python replay.py
-python articles.py
-python audit.py
-~~~
-
-Run articles.py only on models created locally by the preceding commands. Do not load untrusted joblib files. The public publisher CSVs are frozen. Optional verify_publishers.py collects a new snapshot from the specified journal indexes and overwrites those CSVs. Use a fresh directory and respect publisher access policies. The live indexes change daily.
-
-### Partition definitions
-
-All indices are zero-based after the exact deduplication and parsing in common.py. phi_N.csv.gz and url_N.csv.gz give train, validation, test and excluded assignments for seeds 0 through 4. Excluded rows lie in a reserved domain in the other source. Ponly_N.npy encodes training as 0, validation as 1 and test as 2. The 10 standalone pairs omit the other-source exclusion. The primary split uses the provided Domain column and seeds 42 and 17. In grouped runs the bundled suffix snapshot is used with network suffix updates disabled. A replay is evidence of consistent aggregate results, not proof of identity to an unavailable historical row manifest.
-
-### Sensitivity analysis
-
-The alternative suffix snapshot and directory experiment use a separate environment with requirements.txt and tldextract 5.1.3. See [instructions](Reproduction.md). Do not merge those rows with the 5.4.0 series. Equal seed numbers need not identify the same groups. Historical single-source controls are reported in code/results and are not additional fresh fits.
-
-### Interpretation
-
-Rates in CSV files are fractions. Positive class means phishing. AP is average precision. Report split means and sample standard deviations, not pooled counts. Augmentation affects training and validation together. Shared domains within a publisher make article observations dependent. Do not interpret these samples as estimates of security for arbitrary traffic.
- 
-## Figures and release
-
-Install matplotlib 3.10.7 and run python figures.py in code/ to reproduce the paired transfer plot and the within-link intervention plot. Release v1.0.0 preserves the analysis tables, including the 136 individually verified article links and 50 archived comparisons. No raw benchmark files or fitted models are distributed.
+These are offline lexical experiments. No browser interception or deployment guarantee is claimed. No executable models, user browsing histories or raw phishing links are included. Publisher verification records document article identity at collection time. They do not certify later page safety.

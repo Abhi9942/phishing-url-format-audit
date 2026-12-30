@@ -12,3 +12,9 @@ cache*/
 /code/gov.csv
 /code/*.md
 .venv*/
+strict/models/
+/phishtank.csv
+/tranco.csv
+/open.txt
+/cr*.json
+
